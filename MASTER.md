@@ -20,3 +20,19 @@ Reported source review: December 2026. Free-tier availability, quotas, settings,
 | Google Gemini API | Free quota on eligible models; model/rate limits vary | Free-tier content may be used to improve Google products and may be reviewed; treat as T0/public. Paid/API terms differ | [Pricing](https://ai.google.dev/gemini-api/docs/pricing), [Terms](https://ai.google.dev/gemini-api/terms) |
 
 Retired from active list per supplied review: GitHub Models, Cerebras, Hugging Face free credits (dead, expired, or trial-only; recheck before reuse).
+
+## Stage 3 — Compact Foundation
+
+1. Seed plus a tiny delta is the only memory moved between AIs.
+2. Durable state is referenced by repository pointers, never by repeated raw context.
+3. External actions use Composio; returned results are compacted to a delta.
+4. Provider counters and gates determine immediate handoff or retry-free quota rotation.
+5. Prefer T1/T2 providers; use Gemini T0 only for explicitly public content.
+
+Architecture: mobile browser → chat/provider endpoint → repository pointer. No always-on server or paid memory is required.
+
+Mobile handoff: copy seed; open a new chat; paste seed plus one-sentence delta; continue only from e/c/r; commit updated pointer; rotate immediately on hard or soft quota limits.
+
+Verification order: confirm free-tier availability; apply opt-out/ZDR setting; send a minimal probe; verify response/privacy behavior; record only the result delta.
+
+One-week MVP: D1 lock format and pointer; D2 test 3-provider handoff; D3 connect one Google service; D4 run Gmail-to-brief; D5-7 measure token burn and reduce deltas.
