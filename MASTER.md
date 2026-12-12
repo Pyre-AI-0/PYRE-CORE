@@ -55,3 +55,17 @@ Handoff: seed block only in the first message; one-line delta maximum; rotate on
 Composio: confirm one Google service connection, starting with Gmail. Send only a minimal read probe, such as three recent subject lines. Return compact success/failure plus provider only; do not store full bodies or PII.
 
 Verification order: apply privacy settings; run provider probe; verify Composio connection; run Gmail subject probe; record success/failure and provider in the next seed delta.
+
+## Break Protocol — Consent-Locked Handoff
+
+On “BREAK” or “handoff break,” stop external work and emit exactly: current seed vN, compact status delta, GATE, next action, and the GitHub pointer links below. Do not invent completed work.
+
+For both source and destination AIs: before any external tool action, repository edit, integration, connection, or quota-consuming test, describe the exact action and impact, then wait for separate explicit approval—even if earlier approval was broad.
+
+## Stage 11 — Handoff Links
+
+- Repository: https://github.com/ipyree/PYRE-CORE
+- MASTER pointer: https://raw.githubusercontent.com/ipyree/PYRE-CORE/main/MASTER.md
+- STATE pointer: https://raw.githubusercontent.com/ipyree/PYRE-CORE/main/STATE.json
+- Next-AI instruction: Paste this seed plus the two pointer links as the first message; append only a one-line delta. Never paste chat history or PII.
+
