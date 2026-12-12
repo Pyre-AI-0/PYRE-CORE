@@ -1,1 +1,1 @@
-{"e":{"tid":"s2-001","step":2,"refs":["MASTER.md","STATE.json"],"delta":"Stage2 registry seeded, $0 providers verified"},"c":{},"r":{"pid":"core","lvl":1,"op":"hire","cd":0,"cap":{"s":5,"tin":800,"rty":0}}}
+{"e":{"tid":"s2-001","step":2,"refs":["MASTER.md","STATE.json"],"delta":"Registry caveats and official links added; source pages could not be fetched here, so provider claims remain user-reported"},"c":{},"r":{"pid":"core","lvl":1,"op":"hire","cd":0,"cap":{"s":5,"tin":800,"rty":0}}}
