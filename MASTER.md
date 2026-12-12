@@ -1,7 +1,7 @@
 # PYRE Core — Stage 1 Locked
 Pointer Spec: d={id,v,enc}, c={cid,ttl,h,sum≤120c}, e={tid,step:1-5,refs,delta≤200c}, r={pid,lvl,op,cd,cap:{s:5,tin:800,rty:0}}
 Privacy: T0 public $0 | T1 non-train $0 | T2 local/stateless only
-Active: workers_ai, groq(ZDR), mistral(no-train after opt-out), openrouter(ZDR controls), gemini(T0)
+Active: workers_ai(T1), groq(ZDR/T1), mistral(opt-out/T1), openrouter(ZDR/T1), gemini(T0)
 Fired: github-models, cerebras, hf
 Telemetry: 8-key D1 batch
 Deferred Tools: COMPOSIO_SEARCH → GET_SCHEMA only
@@ -37,3 +37,13 @@ Mobile handoff: copy seed; open a new chat; paste seed plus one-sentence delta; 
 Verification order: confirm free-tier availability; apply opt-out/ZDR setting; send a minimal probe; verify response/privacy behavior; record only the result delta.
 
 One-week MVP: D1 lock format/pointer; D2 test 3-provider handoff; D3 connect one Google service; D4 run Gmail-to-brief; D5-7 measure token burn and reduce deltas.
+
+## Stage 4 — Compact Provider Registry
+
+- workers_ai: no-train + no-retain; https://developers.cloudflare.com/workers-ai/platform/data-usage/
+- groq: ZDR self-serve; https://console.groq.com/docs/your-data
+- mistral: explicit opt-out required; default training; https://help.mistral.ai/en/articles/455207-can-i-opt-out-of-my-input-or-output-data-being-used-for-training
+- openrouter: enforce ZDR; https://openrouter.ai/docs/guides/features/zdr
+- gemini free: T0; may train
+
+Mandatory handoff: copy the entire seed block only; paste it first in the next AI; add one-line delta if needed; never send history or PII; rotate on 429/quota; increment seed vN and seq after success.
