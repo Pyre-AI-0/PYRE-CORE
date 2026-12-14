@@ -1,20 +1,20 @@
 # PYRE Current Handoff Seed
 
 **Status:** Proposal handoff, not a change to `STATE.json` or canonical seed-version policy. Updated 2026-12-14.  
-**File-local revision:** `handoff-proposal-005`; prior revisions are available in Git history. Official `vN` remains unresolved.
+**File-local revision:** `handoff-proposal-006`; prior revisions are available in Git history. Official `vN` remains unresolved.
 
 ## Current compact state
 
 - **Persisted anchor:** `tid=s18-001`, `step=11`, `op=handoff`. Step 11 is a project stage, not a seed version.
-- **e:** `{tid:s18-001,step:11,refs:MASTER.md,STATE.json,docs/PROJECT-STATUS.md,docs/BLUEPRINT.md,docs/AI-BRAIN-VISION.md,docs/SEED-VERSION-ADR.md,logs/2026-12,delta:Seed/version history clarified; approved prompt backfill recorded; no STATE change}`
-- **c:** `{cid:pyre-foundation,ttl:30d,h:github-pointer,sum:Android-first free-first AI Brain}`
+- **e:** `{tid:s18-001,step:11,refs:MASTER.md,STATE.json,docs/PROJECT-STATUS.md,docs/BLUEPRINT.md,docs/AI-BRAIN-VISION.md,docs/SEED-VERSION-ADR.md,docs/research/2026-12-14-efficiency-and-blueprint-next-step.md,docs/skills/pyre-continuity-efficiency/SKILL.md,logs/2026-12,delta:Efficiency research saved; official source verification and next Copilot handoff prepared; no STATE change}`
+- **c:** `{cid:pyre-foundation,ttl:30d,h:github-pointer,sum:Android-first free-first AI Brain; efficiency before automation}`
 - **r:** `{pid:core,lvl:1,op:handoff,cd:0,cap:{s:5,tin:800,rty:0}}`
-- **Latest exchange:** `logs/2026-12/01a27358-0d8b-74e6-8c8f-85e3e03c6db4.md`
+- **Latest exchange:** `logs/2026-12/01a27368-f35a-724b-a863-7c3f9177d692.md`
 - **Privacy:** Public/T0 content only. Never publish secrets, PII, private job data, account details, email contents, or interview recordings.
 - **Providers:** Active and retired lists remain as stated in `MASTER.md`; current account terms and quotas are not reverified here.
 - **Key:** No encryption key exists. Handoff ID is a public reference, not a credential. Never put secrets in Git or AI prompts.
 - **GATE:** Proposal branch only. Each future repository edit still requires the separate approval required by `MASTER.md`; this commit is not standing authorization.
-- **Next:** Decide how to surface the proposal on `main` and resolve seed/stage terminology through an approved process.
+- **Next:** Run bounded Batch A first-party policy/source verification using a public-source browser/research surface with DNS access; no probes, accounts, paid tools, or private data. Then compare no-build/mobile-app/device-agent paths against the synthetic acceptance test.
 
 ## Per-exchange logging checklist
 
@@ -34,12 +34,14 @@ This public repository must contain T0/public-safe records only. For sensitive e
 1. Keep this file as the latest compact seed; do not duplicate every seed snapshot in a second archive.
 2. Record one exchange per `logs/YYYY-MM/<UUIDv7>.md` so prompt, response, seed reference, and measured usage stay joined.
 3. External AIs may read this public branch and submit proposed changes by pull request. Do not grant direct write access to third-party agents; a human reviews and merges proposals.
-4. Logging is not an automatic background integration. Every repository write requires separate explicit approval under `MASTER.md`; approval for one entry is not standing authorization for future commits.
+4. Logging is not an automatic background integration. Every repository write requires separate explicit approval under `MASTER.md`; approval for one entry is not standing approval for future commits.
 
 ## Git pointers
 
 - Repository: https://github.com/ipyree/PYRE-CORE
 - Current branch: `proposal/pyre-blueprint-reconciliation`
 - Status: https://github.com/ipyree/PYRE-CORE/blob/proposal/pyre-blueprint-reconciliation/docs/PROJECT-STATUS.md
+- Research and next step: https://github.com/ipyree/PYRE-CORE/blob/proposal/pyre-blueprint-reconciliation/docs/research/2026-12-14-efficiency-and-blueprint-next-step.md
+- Continuity skill: https://github.com/ipyree/PYRE-CORE/blob/proposal/pyre-blueprint-reconciliation/docs/skills/pyre-continuity-efficiency/SKILL.md
 - Master: https://github.com/ipyree/PYRE-CORE/blob/main/MASTER.md
 - Persisted state: https://github.com/ipyree/PYRE-CORE/blob/main/STATE.json
