@@ -19,6 +19,13 @@ Explore a user-controlled assistant that reduces the manual effort of a job sear
 5. System drafts a tailored, truthful resume and cover letter from verified profile facts. The user reviews and approves every application and any external submission. No invented experience, credentials, or claims.
 6. System can later assist with interview preparation, scheduling, follow-ups, offer comparison, and post-interview notes, subject to the controls below.
 
+## Android research lead: Shizuku
+
+- Source: [timschneeb/awesome-shizuku](https://github.com/timschneeb/awesome-shizuku), reviewed 2026-12-14. It is a changing catalog of Android apps and developer libraries that use Shizuku, not an AI Brain SDK or a vetted dependency. The repository's `LICENSE` identifies CC BY-SA 3.0; GitHub's metadata classifier returned `NOASSERTION`. Link to the catalog rather than copying its listings. Check each separately linked project's license and maintenance before considering it.
+- The catalog describes Shizuku as allowing apps to use some system APIs with elevated privileges through ADB on non-rooted devices. Treat Shizuku as an optional future Android capability adapter only if a concrete, user-approved requirement cannot be met through standard Android APIs and permissions. It is not required for the initial job-search workflow.
+- Do not use Shizuku to bypass app/site controls, extract credentials, silently operate third-party accounts, or broaden permissions without user visibility. Any future adapter requires an explicit capability allowlist, clear user consent, least privilege, Android-version/device compatibility review, and a safe manual fallback.
+- The catalog and its listed apps are discovery leads, not endorsements or security reviews. Do not bundle its app store, APKs, apps, or code into AI Brain as part of this proposal.
+
 ## Proposed phases
 
 ### Phase 0 — Portable manual workflow
