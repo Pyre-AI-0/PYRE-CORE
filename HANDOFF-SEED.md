@@ -1,20 +1,20 @@
 # PYRE Current Handoff Seed
 
 **Status:** Proposal handoff, not a change to `STATE.json` or canonical seed-version policy. Updated 2026-12-14.  
-**File-local revision:** `handoff-proposal-006`; prior revisions are available in Git history. Official `vN` remains unresolved.
+**File-local revision:** `handoff-proposal-007`; prior revisions are available in Git history. Official `vN` remains unresolved.
 
 ## Current compact state
 
 - **Persisted anchor:** `tid=s18-001`, `step=11`, `op=handoff`. Step 11 is a project stage, not a seed version.
-- **e:** `{tid:s18-001,step:11,refs:MASTER.md,STATE.json,docs/PROJECT-STATUS.md,docs/BLUEPRINT.md,docs/AI-BRAIN-VISION.md,docs/SEED-VERSION-ADR.md,docs/research/2026-12-14-efficiency-and-blueprint-next-step.md,docs/skills/pyre-continuity-efficiency/SKILL.md,logs/2026-12,delta:Efficiency research saved; official source verification and next Copilot handoff prepared; no STATE change}`
-- **c:** `{cid:pyre-foundation,ttl:30d,h:github-pointer,sum:Android-first free-first AI Brain; efficiency before automation}`
+- **e:** `{tid:s18-001,step:11,refs:MASTER.md,STATE.json,docs/PROJECT-STATUS.md,docs/BLUEPRINT.md,docs/AI-BRAIN-VISION.md,docs/SEED-VERSION-ADR.md,docs/research/2026-12-14-efficiency-and-blueprint-next-step.md,docs/research/2026-12-14-handoff-reconciliation-report.md,docs/skills/pyre-continuity-efficiency/SKILL.md,docs/skills/pyre-a2a-handoff/SKILL.md,logs/2026-12,delta:Owner-supplied handoff research preserved as unverified; proposed A2A cold-start, agent-selection, logging and seed protocol drafted; canonical state unchanged}`
+- **c:** `{cid:pyre-foundation,ttl:30d,h:github-pointer,sum:Android-first free-first AI Brain; portable handoffs and efficiency before automation}`
 - **r:** `{pid:core,lvl:1,op:handoff,cd:0,cap:{s:5,tin:800,rty:0}}`
-- **Latest exchange:** `logs/2026-12/01a27368-f35a-724b-a863-7c3f9177d692.md`
+- **Latest exchange:** `logs/2026-12/01a2768c-7954-7a86-b8fd-570e64c2b7b5.md`
 - **Privacy:** Public/T0 content only. Never publish secrets, PII, private job data, account details, email contents, or interview recordings.
 - **Providers:** Active and retired lists remain as stated in `MASTER.md`; current account terms and quotas are not reverified here.
-- **Key:** No encryption key exists. Handoff ID is a public reference, not a credential. Never put secrets in Git or AI prompts.
-- **GATE:** Proposal branch only. Each future repository edit still requires the separate approval required by `MASTER.md`; this commit is not standing authorization.
-- **Next:** Run bounded Batch A first-party policy/source verification using a public-source browser/research surface with DNS access; no probes, accounts, paid tools, or private data. Then compare no-build/mobile-app/device-agent paths against the synthetic acceptance test.
+- **Key:** No encryption key exists. Handoff marker is a public format reference, not a credential. Never put secrets in Git or AI prompts.
+- **GATE:** Proposal branch only. This update does not edit canonical `MASTER.md`/`STATE.json`, approve the research memo as fact, or authorize further writes, connections, paid actions, or implementation.
+- **Next:** Owner manually sends the copy-ready research/design prompt in `docs/skills/pyre-a2a-handoff/SKILL.md` to GPT-6.2 Sol. Return its access report, evidence, and one recommended implementation action for human review.
 
 ## Per-exchange logging checklist
 
@@ -41,7 +41,9 @@ This public repository must contain T0/public-safe records only. For sensitive e
 - Repository: https://github.com/ipyree/PYRE-CORE
 - Current branch: `proposal/pyre-blueprint-reconciliation`
 - Status: https://github.com/ipyree/PYRE-CORE/blob/proposal/pyre-blueprint-reconciliation/docs/PROJECT-STATUS.md
-- Research and next step: https://github.com/ipyree/PYRE-CORE/blob/proposal/pyre-blueprint-reconciliation/docs/research/2026-12-14-efficiency-and-blueprint-next-step.md
+- Efficiency research: https://github.com/ipyree/PYRE-CORE/blob/proposal/pyre-blueprint-reconciliation/docs/research/2026-12-14-efficiency-and-blueprint-next-step.md
+- Owner-supplied handoff report (unverified): https://github.com/ipyree/PYRE-CORE/blob/proposal/pyre-blueprint-reconciliation/docs/research/2026-12-14-handoff-reconciliation-report.md
+- A2A transfer skill and GPT-6.2 research prompt (proposal): https://github.com/ipyree/PYRE-CORE/blob/proposal/pyre-blueprint-reconciliation/docs/skills/pyre-a2a-handoff/SKILL.md
 - Continuity skill: https://github.com/ipyree/PYRE-CORE/blob/proposal/pyre-blueprint-reconciliation/docs/skills/pyre-continuity-efficiency/SKILL.md
 - Master: https://github.com/ipyree/PYRE-CORE/blob/main/MASTER.md
 - Persisted state: https://github.com/ipyree/PYRE-CORE/blob/main/STATE.json
