@@ -1,15 +1,15 @@
 # PYRE Current Handoff Seed
 
 **Status:** Proposal handoff, not a change to `STATE.json` or canonical seed-version policy. Updated 2026-12-14.  
-**File-local revision:** `handoff-proposal-004`; prior revisions are available in Git history. Official `vN` remains unresolved.
+**File-local revision:** `handoff-proposal-005`; prior revisions are available in Git history. Official `vN` remains unresolved.
 
 ## Current compact state
 
 - **Persisted anchor:** `tid=s18-001`, `step=11`, `op=handoff`. Step 11 is a project stage, not a seed version.
-- **e:** `{tid:s18-001,step:11,refs:MASTER.md,STATE.json,docs/PROJECT-STATUS.md,docs/BLUEPRINT.md,docs/AI-BRAIN-VISION.md,logs/2026-12,delta:Prompt logging metadata/checklist clarified; current prompt logged; no STATE change}`
+- **e:** `{tid:s18-001,step:11,refs:MASTER.md,STATE.json,docs/PROJECT-STATUS.md,docs/BLUEPRINT.md,docs/AI-BRAIN-VISION.md,docs/SEED-VERSION-ADR.md,logs/2026-12,delta:Seed/version history clarified; approved prompt backfill recorded; no STATE change}`
 - **c:** `{cid:pyre-foundation,ttl:30d,h:github-pointer,sum:Android-first free-first AI Brain}`
 - **r:** `{pid:core,lvl:1,op:handoff,cd:0,cap:{s:5,tin:800,rty:0}}`
-- **Latest exchange:** `logs/2026-12/01a27340-8f48-7399-93cb-032ebdd9685a.md`
+- **Latest exchange:** `logs/2026-12/01a27358-0d8b-74e6-8c8f-85e3e03c6db4.md`
 - **Privacy:** Public/T0 content only. Never publish secrets, PII, private job data, account details, email contents, or interview recordings.
 - **Providers:** Active and retired lists remain as stated in `MASTER.md`; current account terms and quotas are not reverified here.
 - **Key:** No encryption key exists. Handoff ID is a public reference, not a credential. Never put secrets in Git or AI prompts.
