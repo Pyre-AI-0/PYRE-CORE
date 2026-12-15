@@ -69,3 +69,11 @@ For both source and destination AIs: before any external tool action, repository
 - STATE pointer: https://raw.githubusercontent.com/ipyree/PYRE-CORE/main/STATE.json
 - Next-AI instruction: Paste this seed plus the two pointer links as the first message; append only a one-line delta. Never paste chat history or PII.
 
+## Stage 12 — Canonical Pointers and Proposal Authority
+
+1. Canonical pointers: Use `MASTER.md` on `main` as the contract and `STATE.json` on `main` as persisted state. Recheck the ref before relying on it for a new task.
+2. Separate proposal anchor: Treat `9e7fbbfcf857006fd56da7c0b67515aea593532e` as a referenced proposal commit, not evidence of canonical acceptance. On 2026-12-15, the public comparison reported `main` at `1ede509b56ee791b9b85f59ac758d0ab1f883bb7` as the merge base, with the proposal anchor 13 commits ahead and `main` 0 commits ahead.
+3. Preserve state: Retain `tid=s18-001`, `step=11`, and `op=handoff` for this handoff. Step 11 does not establish an official seed version. Do not modify or normalize persisted state to resolve a conflict.
+4. Conflict gate: If current pointers, ancestry, or contract fields conflict, report the observations and stop the affected work. Michael decides any canonical correction; no correction is implied by a proposal.
+5. Authority: Michael alone accepts proposals. Acceptance of a proposal does not itself amend the repository or authorize deployment. External actions, repository edits, and deployment require fresh, separate explicit approval.
+
