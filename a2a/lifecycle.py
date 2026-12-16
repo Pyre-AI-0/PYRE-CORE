@@ -2,7 +2,8 @@
 
 from __future__ import annotations
 
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
+from datetime import datetime, timedelta, timezone
 from enum import Enum
 import math
 from typing import Protocol
@@ -24,6 +25,18 @@ class NoEligibleWorker(LifecycleError):
     """Raised when no running worker satisfies every task constraint."""
 
 
+class TaskConflict(LifecycleError):
+    """Raised when a task key is reused for different packet content."""
+
+
+class TaskExpired(InvalidTransition):
+    """Raised when an expired handoff attempts to advance."""
+
+
+class RevalidationRequired(InvalidTransition):
+    """Raised when an expired handoff is renewed without revalidation."""
+
+
 class PrivacyTier(str, Enum):
     T0 = "T0"
     T1 = "T1"
@@ -35,6 +48,259 @@ class WorkerStatus(str, Enum):
     RUNNING = "running"
     PAUSED = "paused"
     FIRED = "fired"
+
+
+class HandoffStatus(str, Enum):
+    DRAFT = "DRAFT"
+    OFFERED = "OFFERED"
+    ACKNOWLEDGED = "ACKNOWLEDGED"
+    ACTIVE = "ACTIVE"
+    SUBMITTED = "SUBMITTED"
+    ACCEPTED = "ACCEPTED"
+    EXPIRED = "EXPIRED"
+    REVOKED = "REVOKED"
+
+
+@dataclass(frozen=True)
+class HandoffTask:
+    task_id: str
+    revision: int
+    recipient: str
+    content: str
+    expires_at: datetime
+
+    def __post_init__(self) -> None:
+        for field_name in ("task_id", "recipient", "content"):
+            if not getattr(self, field_name).strip():
+                raise ValueError(f"{field_name} must not be empty")
+        if type(self.revision) is not int or self.revision < 1:
+            raise ValueError("task revision must be a positive integer")
+        _require_utc(self.expires_at, "expires_at")
+
+    @property
+    def key(self) -> tuple[str, int, str]:
+        return (self.task_id, self.revision, self.recipient)
+
+
+@dataclass(frozen=True)
+class HandoffReceipt:
+    task: HandoffTask
+    status: HandoffStatus
+
+
+class TaskLedger:
+    """In-memory handoff lifecycle; approval flags are caller-supplied, not auth."""
+
+    def __init__(self) -> None:
+        self._receipts: dict[tuple[str, int, str], HandoffReceipt] = {}
+
+    def draft(self, task: HandoffTask, *, now: datetime | None = None) -> HandoffReceipt:
+        instant = _utc_now(now)
+        existing = self._receipts.get(task.key)
+        if existing is not None:
+            self._require_same_task(existing, task)
+            return self._expire_if_due(existing, instant)
+        if task.expires_at <= instant:
+            raise TaskExpired("task expiry must be in the future")
+        receipt = HandoffReceipt(task=task, status=HandoffStatus.DRAFT)
+        self._receipts[task.key] = receipt
+        return receipt
+
+    def offer(
+        self,
+        task_id: str,
+        revision: int,
+        recipient: str,
+        *,
+        now: datetime | None = None,
+    ) -> HandoffReceipt:
+        key = (task_id, revision, recipient)
+        receipt = self._expire_if_due(self._get(key), now)
+        if receipt.status is not HandoffStatus.DRAFT:
+            return receipt
+        return self._replace(receipt, HandoffStatus.OFFERED)
+
+    def acknowledge(
+        self,
+        task_id: str,
+        revision: int,
+        recipient: str,
+        *,
+        now: datetime | None = None,
+    ) -> HandoffReceipt:
+        receipt = self._expire_if_due(self._get((task_id, revision, recipient)), now)
+        if receipt.status is HandoffStatus.EXPIRED:
+            raise TaskExpired("expired handoff requires approved renewal")
+        if receipt.status in (
+            HandoffStatus.ACKNOWLEDGED,
+            HandoffStatus.ACTIVE,
+            HandoffStatus.SUBMITTED,
+            HandoffStatus.ACCEPTED,
+        ):
+            return receipt
+        if receipt.status is not HandoffStatus.OFFERED:
+            raise InvalidTransition("only an offered task can be acknowledged")
+        return self._replace(receipt, HandoffStatus.ACKNOWLEDGED)
+
+    def activate(
+        self,
+        task_id: str,
+        revision: int,
+        recipient: str,
+        *,
+        approved: bool,
+        now: datetime | None = None,
+    ) -> HandoffReceipt:
+        if approved is not True:
+            raise ApprovalRequired("activating a handoff requires explicit approval")
+        receipt = self._expire_if_due(self._get((task_id, revision, recipient)), now)
+        if receipt.status is HandoffStatus.EXPIRED:
+            raise TaskExpired("expired handoff requires approved renewal")
+        if receipt.status in (
+            HandoffStatus.ACTIVE,
+            HandoffStatus.SUBMITTED,
+            HandoffStatus.ACCEPTED,
+        ):
+            return receipt
+        if receipt.status is not HandoffStatus.ACKNOWLEDGED:
+            raise InvalidTransition("only an acknowledged task can be activated")
+        return self._replace(receipt, HandoffStatus.ACTIVE)
+
+    def submit(
+        self,
+        task_id: str,
+        revision: int,
+        recipient: str,
+        *,
+        now: datetime | None = None,
+    ) -> HandoffReceipt:
+        receipt = self._expire_if_due(self._get((task_id, revision, recipient)), now)
+        if receipt.status is HandoffStatus.EXPIRED:
+            raise TaskExpired("expired handoff requires approved renewal")
+        if receipt.status in (HandoffStatus.SUBMITTED, HandoffStatus.ACCEPTED):
+            return receipt
+        if receipt.status is not HandoffStatus.ACTIVE:
+            raise InvalidTransition("only an active task can be submitted")
+        return self._replace(receipt, HandoffStatus.SUBMITTED)
+
+    def accept(
+        self,
+        task_id: str,
+        revision: int,
+        recipient: str,
+        *,
+        approved: bool,
+        now: datetime | None = None,
+    ) -> HandoffReceipt:
+        if approved is not True:
+            raise ApprovalRequired("accepting a handoff requires human approval")
+        receipt = self._expire_if_due(self._get((task_id, revision, recipient)), now)
+        if receipt.status is HandoffStatus.EXPIRED:
+            raise TaskExpired("expired handoff requires approved renewal")
+        if receipt.status is HandoffStatus.ACCEPTED:
+            return receipt
+        if receipt.status is not HandoffStatus.SUBMITTED:
+            raise InvalidTransition("only a submitted task can be accepted")
+        return self._replace(receipt, HandoffStatus.ACCEPTED)
+
+    def revoke(
+        self,
+        task_id: str,
+        revision: int,
+        recipient: str,
+        *,
+        approved: bool,
+    ) -> HandoffReceipt:
+        if approved is not True:
+            raise ApprovalRequired("revoking a handoff requires explicit approval")
+        receipt = self._get((task_id, revision, recipient))
+        if receipt.status is HandoffStatus.REVOKED:
+            return receipt
+        if receipt.status is HandoffStatus.ACCEPTED:
+            raise InvalidTransition("an accepted task cannot be revoked")
+        return self._replace(receipt, HandoffStatus.REVOKED)
+
+    def renew(
+        self,
+        task_id: str,
+        revision: int,
+        recipient: str,
+        expires_at: datetime,
+        *,
+        revalidated: bool,
+        approved: bool,
+        now: datetime | None = None,
+    ) -> HandoffReceipt:
+        if revalidated is not True:
+            raise RevalidationRequired("renewal requires task revalidation")
+        if approved is not True:
+            raise ApprovalRequired("renewing a handoff requires explicit approval")
+        instant = _utc_now(now)
+        _require_utc(expires_at, "expires_at")
+        receipt = self._expire_if_due(
+            self._get((task_id, revision, recipient)), instant
+        )
+        if receipt.status is HandoffStatus.OFFERED and receipt.task.expires_at == expires_at:
+            return receipt
+        if receipt.status is not HandoffStatus.EXPIRED:
+            raise InvalidTransition("only an expired task can be renewed")
+        if expires_at <= instant or expires_at <= receipt.task.expires_at:
+            raise ValueError("renewed expiry must extend into the future")
+        renewed_task = replace(receipt.task, expires_at=expires_at)
+        renewed = HandoffReceipt(task=renewed_task, status=HandoffStatus.OFFERED)
+        self._receipts[renewed_task.key] = renewed
+        return renewed
+
+    def get(
+        self,
+        task_id: str,
+        revision: int,
+        recipient: str,
+        *,
+        now: datetime | None = None,
+    ) -> HandoffReceipt:
+        return self._expire_if_due(
+            self._get((task_id, revision, recipient)), now
+        )
+
+    def _get(self, key: tuple[str, int, str]) -> HandoffReceipt:
+        try:
+            return self._receipts[key]
+        except KeyError as error:
+            raise LifecycleError(f"unknown handoff task: {key}") from error
+
+    def _expire_if_due(
+        self, receipt: HandoffReceipt, now: datetime | None
+    ) -> HandoffReceipt:
+        instant = _utc_now(now)
+        if (
+            receipt.status
+            in (
+                HandoffStatus.DRAFT,
+                HandoffStatus.OFFERED,
+                HandoffStatus.ACKNOWLEDGED,
+                HandoffStatus.ACTIVE,
+                HandoffStatus.SUBMITTED,
+            )
+            and instant >= receipt.task.expires_at
+        ):
+            receipt = self._replace(receipt, HandoffStatus.EXPIRED)
+        return receipt
+
+    def _replace(
+        self, receipt: HandoffReceipt, status: HandoffStatus
+    ) -> HandoffReceipt:
+        updated = replace(receipt, status=status)
+        self._receipts[receipt.task.key] = updated
+        return updated
+
+    @staticmethod
+    def _require_same_task(existing: HandoffReceipt, task: HandoffTask) -> None:
+        if existing.task != task:
+            raise TaskConflict(
+                "task key already exists with different content or expiry; "
+                "use a new revision or approved renewal"
+            )
 
 
 @dataclass(frozen=True)
@@ -219,7 +485,7 @@ class Registry:
         worker = self.get(worker_id)
         if worker.status is WorkerStatus.FIRED:
             return worker
-        if not approved:
+        if approved is not True:
             raise ApprovalRequired("firing a worker requires explicit approval")
         return self._replace_status(worker, WorkerStatus.FIRED)
 
@@ -232,7 +498,7 @@ class Registry:
         *,
         approved: bool,
     ) -> TransferRecord:
-        if not approved:
+        if approved is not True:
             raise ApprovalRequired("transferring work requires explicit approval")
         if source_worker_id == destination_worker_id:
             raise InvalidTransition("source and destination workers must differ")
@@ -288,3 +554,16 @@ def _is_eligible(worker: Worker, task: TaskRequirements) -> bool:
         and task.data_tier in spec.eligible_tiers
         and spec.remaining_quota > 0
     )
+
+
+def _require_utc(value: datetime, field_name: str) -> None:
+    if not isinstance(value, datetime) or value.tzinfo is None:
+        raise ValueError(f"{field_name} must be a timezone-aware UTC datetime")
+    if value.utcoffset() != timedelta(0):
+        raise ValueError(f"{field_name} must be UTC")
+
+
+def _utc_now(value: datetime | None) -> datetime:
+    instant = datetime.now(timezone.utc) if value is None else value
+    _require_utc(instant, "now")
+    return instant

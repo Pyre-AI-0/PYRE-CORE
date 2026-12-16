@@ -18,6 +18,8 @@ The registry is in-memory and is not durable. Quota, quality, cost, latency, pro
 
 `CompactHandoff` contains only a repository pointer and typed `e`, `c`, and `r` fields. It validates `e.step` from 1 through 5, `e.delta` up to 200 characters, `c.sum` up to 120 characters, and the configured runtime capacity. Persisted `STATE.json` currently has `step: 11`; preserve that state as legacy and do not pass it through this new-handoff validator or rewrite it. New handoffs use steps 1–5. The pointer discrepancy in `MASTER.md` remains unresolved and is not changed here.
 
+`TaskLedger` models a local task lifecycle using `(task_id, revision, recipient)` as its idempotency key. Identical redelivery returns the current receipt; reusing the key with changed packet content fails and requires a new revision. Offers require a timezone-aware UTC expiry. Expiry blocks further work until revalidation and explicit approval; renewal returns the task to `offered` and requires a fresh acknowledgment. Activation, revocation, renewal, and acceptance take an explicit approval flag; that caller-supplied flag is not authentication or proof of human identity. Only submitted tasks can be accepted. The ledger does not classify packet content: use synthetic/public inputs only. It is in-memory and does not transmit, persist, authenticate, or authorize external actions.
+
 The `ProviderAdapter` protocol is an interface only. Before implementing or invoking one, obtain separate approval, verify the provider's current data controls and terms, and ensure the actual handoff is scrubbed and approved.
 
 ## Verify
